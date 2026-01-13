@@ -1,0 +1,5 @@
+langgraph==1.0.6
+langchain==1.2.3
+langchain-ollama==1.0.1
+ollama==0.6.1
+pydantic==2.12.5
