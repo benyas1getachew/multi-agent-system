@@ -5,6 +5,8 @@
 from langchain_core.messages import HumanMessage, SystemMessage
 from langchain_ollama import ChatOllama
 
+from mas.memory import SlidingWindowMemory
+
 DEFAULT_MODEL = "mistral"
 
 
@@ -13,12 +15,16 @@ class BaseAgent:
         self.name = name
         self.system_prompt = system_prompt
         self.llm = ChatOllama(model=model, temperature=temperature)
+        self.memory = SlidingWindowMemory()
 
     def _messages(self, task):
         return [SystemMessage(self.system_prompt), HumanMessage(task)]
 
     def ask(self, task):
+        self.memory.add("user", task)
         resp = self.llm.invoke(self._messages(task))
+        # TODO: _messages should replay memory.history() so context survives turns
+        self.memory.add("assistant", resp.content)
         return resp.content
 
     # node entry point for the graph. subclasses override with their own logic.
