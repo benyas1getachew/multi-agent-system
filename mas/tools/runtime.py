@@ -1,32 +1,58 @@
-# first cut at letting agents call tools. trying ollama mistral's native
-# tool-calling through langchain's bind_tools. mostly works but i keep getting
-# back empty tool_calls maybe half the time - leaving this wip while i dig.
-from langchain_core.tools import StructuredTool
+# native tool-calling with mistral was too flaky (kept getting empty
+# tool_calls), so we prompt the model to emit a json action and parse it
+# ourselves. less magic but far more reliable with local models.
+import json
+import re
 
-from mas.tools.base import registry
+from mas.tools.base import registry, tool_specs_json
+
+_ACTION_RE = re.compile(r"\{.*\}", re.DOTALL)
+
+TOOL_PROMPT = """you have these tools available:
+{specs}
+
+to use a tool, reply with ONLY a json object:
+{{"tool": "<name>", "args": {{...}}}}
+
+when you have the final answer, reply with:
+{{"answer": "<text>"}}
+"""
 
 
-def as_lc_tools(tools=None):
-    tools = tools or list(registry.values())
-    out = []
-    for t in tools:
-        out.append(
-            StructuredTool.from_function(
-                func=t.func, name=t.name, description=t.description
-            )
-        )
-    return out
+def render_prompt(task, tools=None):
+    return TOOL_PROMPT.format(specs=tool_specs_json(tools)) + "\n\ntask: " + task
+
+
+def parse_action(text):
+    m = _ACTION_RE.search(text)
+    if not m:
+        return None
+    try:
+        return json.loads(m.group(0))
+    except json.JSONDecodeError:
+        return None
+
+
+def dispatch(action):
+    tool = registry[action["tool"]]
+    return tool(**action.get("args", {}))
 
 
 class ToolRunner:
-    def __init__(self, llm, tools=None):
+    def __init__(self, llm, tools=None, max_steps=5):
+        self.llm = llm
         self.tools = tools or list(registry.values())
-        self.bound = llm.bind_tools(as_lc_tools(self.tools))
+        self.max_steps = max_steps
 
     def run(self, task):
-        resp = self.bound.invoke(task)
-        results = []
-        for call in resp.tool_calls:  # often empty with mistral
-            t = registry[call["name"]]
-            results.append(t(**call["args"]))
-        return results
+        prompt = render_prompt(task, self.tools)
+        for _ in range(self.max_steps):
+            raw = self.llm.invoke(prompt).content
+            action = parse_action(raw)
+            if action is None:
+                return raw
+            if "answer" in action:
+                return action["answer"]
+            result = dispatch(action)
+            prompt += f"\n\nresult: {result}\n\nnext:"
+        return None
