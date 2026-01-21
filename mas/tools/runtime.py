@@ -34,8 +34,19 @@ def parse_action(text):
 
 
 def dispatch(action):
-    tool = registry[action["tool"]]
-    return tool(**action.get("args", {}))
+    """run the tool named in the action. returns its result, or an error
+    string the agent can read and recover from - we don't want one bad tool
+    call to kill the whole run."""
+    name = action.get("tool")
+    if name not in registry:
+        return f"error: no tool named '{name}'"
+    try:
+        return registry[name](**action.get("args", {}))
+    except TypeError as e:
+        # usually wrong/missing args from the model
+        return f"error: bad arguments for {name}: {e}"
+    except Exception as e:
+        return f"error: {name} failed: {e}"
 
 
 class ToolRunner:
