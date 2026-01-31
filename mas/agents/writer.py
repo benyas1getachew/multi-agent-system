@@ -19,4 +19,4 @@ class WriterAgent(BaseAgent):
         insights = state.get("insights", "")
         prompt = _TASK_TMPL.format(topic=state.get("task", ""), insights=insights)
         draft = self.ask(prompt)
-        return {"draft": draft}
+        return {"draft": draft, "revisions": state.get("revisions", 0) + 1}
