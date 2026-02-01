@@ -4,10 +4,9 @@ from mas.base_agent import BaseAgent
 
 log = logging.getLogger(__name__)
 
-REVIEW_PROMPT = """you are a reviewer. read the report and check for: vague
-claims, missing references, factual gaps, and sections that don't actually say
-anything. if it's solid, start your reply with APPROVE. otherwise list exactly
-what needs fixing."""
+REVIEW_PROMPT = """reviewer. check the report for vague claims, missing
+references, and factual gaps. if solid, start your reply with APPROVE.
+otherwise list what needs fixing."""
 
 # model almost never says the literal word "approve", so match a few phrasings.
 _APPROVE_HINTS = ("approve", "lgtm", "looks good", "no changes")

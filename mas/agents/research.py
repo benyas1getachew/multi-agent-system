@@ -7,9 +7,8 @@ from mas.tools.runtime import ToolRunner
 
 log = logging.getLogger(__name__)
 
-RESEARCH_PROMPT = """you are a research agent working on data engineering topics.
-gather concrete facts using the web_search and kb_query tools. prefer primary
-sources, keep urls when you have them, and don't make things up."""
+RESEARCH_PROMPT = """research agent for data engineering topics. gather concrete
+facts with web_search and kb_query, keep urls, don't invent anything."""
 
 
 class ResearchAgent(BaseAgent):

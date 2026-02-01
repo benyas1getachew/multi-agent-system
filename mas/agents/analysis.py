@@ -4,10 +4,8 @@ from mas.base_agent import BaseAgent
 
 log = logging.getLogger(__name__)
 
-ANALYSIS_PROMPT = """you are an analysis agent. you are given raw research
-findings on a data engineering topic. pull out the key insights - what actually
-matters, the tradeoffs involved, and any gaps in the research. be terse and
-concrete, no filler."""
+ANALYSIS_PROMPT = """analysis agent. given raw research findings, pull out the
+key insights: what matters, the tradeoffs, and any gaps. terse and concrete."""
 
 
 class AnalysisAgent(BaseAgent):
