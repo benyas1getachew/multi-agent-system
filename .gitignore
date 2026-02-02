@@ -1,0 +1,55 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+.venv/
+*.egg-info/
+dist/
+build/
+
+# Environment variables
+.env
+.env.local
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Node/React
+node_modules/
+frontend/build/
+frontend/.env
+
+# Model files
+models/
+*.bin
+*.gguf
+
+# Logs
+logs/
+*.log
+
+# Docker
+.docker/
+
+# Agent outputs/artifacts
+agent_outputs/
+artifacts/
+workspace/
+*.sqlite
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Internal plans
+.plans/
