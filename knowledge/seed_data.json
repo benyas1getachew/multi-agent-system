@@ -1,0 +1,62 @@
+[
+  {
+    "topic": "spark",
+    "title": "shuffle is the expensive part",
+    "body": "wide transformations (groupBy, join, distinct) trigger a shuffle that writes intermediate data to disk and moves it across the network. most spark tuning is really about avoiding or shrinking shuffles - broadcast small tables, pre-partition, avoid skew."
+  },
+  {
+    "topic": "spark",
+    "title": "partitions vs cores",
+    "body": "a stage runs one task per partition. too few partitions and cores sit idle; too many and scheduling overhead dominates. rough rule of thumb is 2-3x the number of cores in the cluster."
+  },
+  {
+    "topic": "kafka",
+    "title": "partitions set the parallelism ceiling",
+    "body": "a consumer group can have at most one consumer per partition actively reading. if you want more consumer parallelism you need more partitions - and you can't easily reduce partitions later, so size up front."
+  },
+  {
+    "topic": "kafka",
+    "title": "exactly-once needs idempotent producer + transactions",
+    "body": "at-least-once is the default. exactly-once semantics require enable.idempotence=true plus transactional writes, and consumers reading with read_committed. it's not free - throughput drops."
+  },
+  {
+    "topic": "airflow",
+    "title": "tasks should be idempotent",
+    "body": "a task can be retried or backfilled, so it must produce the same result if run twice. write to a deterministic partition, use upserts, avoid append-only side effects that double up on retry."
+  },
+  {
+    "topic": "airflow",
+    "title": "don't do heavy work in the scheduler",
+    "body": "the dag file is parsed on a loop by the scheduler. top-level code (api calls, big imports) runs every parse and slows everything. keep dag files cheap and push work into task bodies."
+  },
+  {
+    "topic": "dbt",
+    "title": "incremental models and late-arriving data",
+    "body": "incremental models only process new rows since the last run. late-arriving facts can be missed unless you widen the lookback window or use a merge strategy keyed on a stable id."
+  },
+  {
+    "topic": "iceberg",
+    "title": "hidden partitioning",
+    "body": "iceberg tracks partition values in metadata, so you query on the raw column and the engine prunes partitions for you. no more partition columns leaking into queries like with hive-style layouts."
+  },
+  {
+    "topic": "iceberg",
+    "title": "snapshots enable time travel",
+    "body": "every write creates a snapshot. you can query as of a snapshot id or timestamp, which is handy for debugging and for rolling back a bad write without restoring from backup."
+  },
+  {
+    "topic": "parquet",
+    "title": "columnar + predicate pushdown",
+    "body": "parquet stores data by column with per-row-group min/max stats. engines skip whole row groups that can't match a filter, so column projection and selective filters are cheap. sorting on the filter column makes pushdown far more effective."
+  },
+  {
+    "topic": "warehouse",
+    "title": "star schema vs one big table",
+    "body": "star schema (facts + dimensions) keeps storage small and dims reusable but needs joins. one-big-table denormalizes for query speed at the cost of storage and update pain. columnar warehouses make OBT more viable than it used to be."
+  },
+  {
+    "topic": "cdc",
+    "title": "log-based beats query-based",
+    "body": "change data capture off the database write-ahead log (debezium) catches deletes and is low-overhead. polling for updated_at misses hard deletes and hammers the source. log-based is the standard for anything real-time."
+  }
+]
