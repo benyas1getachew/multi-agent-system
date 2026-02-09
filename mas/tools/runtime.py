@@ -56,6 +56,9 @@ class ToolRunner:
         self.max_steps = max_steps
 
     def run(self, task):
+        # imported here to dodge a circular import (recovery pulls in dispatch)
+        from mas.recovery import call_with_retry
+
         prompt = render_prompt(task, self.tools)
         for _ in range(self.max_steps):
             raw = self.llm.invoke(prompt).content
@@ -64,6 +67,6 @@ class ToolRunner:
                 return raw
             if "answer" in action:
                 return action["answer"]
-            result = dispatch(action)
+            result = call_with_retry(action)
             prompt += f"\n\nresult: {result}\n\nnext:"
         return None
