@@ -1,5 +1,5 @@
 from mas.tools.base import Tool, register
-from mas.recovery import call_with_retry
+from mas.recovery import call_with_retry, dispatch_with_fallback
 
 
 def test_retry_eventually_succeeds(monkeypatch):
@@ -23,3 +23,11 @@ def test_retry_gives_up_and_returns_error(monkeypatch):
     monkeypatch.setattr("mas.recovery.time.sleep", lambda *_: None)
     out = call_with_retry({"tool": "always_bad", "args": {}}, tries=3)
     assert out.startswith("error:")
+
+
+def test_fallback_swaps_to_secondary(monkeypatch):
+    register(Tool("web_search", "primary", {"query": "q"}, lambda query: "error: down"))
+    register(Tool("kb_query", "backup", {"topic": "t"}, lambda topic: f"kb:{topic}"))
+    monkeypatch.setattr("mas.recovery.time.sleep", lambda *_: None)
+    out = dispatch_with_fallback({"tool": "web_search", "args": {"query": "spark"}})
+    assert out == "kb:spark"
