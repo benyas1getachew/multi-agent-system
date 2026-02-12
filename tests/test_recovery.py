@@ -1,5 +1,5 @@
 from mas.tools.base import Tool, register
-from mas.recovery import call_with_retry, dispatch_with_fallback
+from mas.recovery import CircuitBreaker, call_with_retry, dispatch_with_fallback
 
 
 def test_retry_eventually_succeeds(monkeypatch):
@@ -31,3 +31,14 @@ def test_fallback_swaps_to_secondary(monkeypatch):
     monkeypatch.setattr("mas.recovery.time.sleep", lambda *_: None)
     out = dispatch_with_fallback({"tool": "web_search", "args": {"query": "spark"}})
     assert out == "kb:spark"
+
+
+def test_circuit_opens_after_threshold(monkeypatch):
+    register(Tool("dead", "always down", {}, lambda: "error: down"))
+    monkeypatch.setattr("mas.recovery.time.sleep", lambda *_: None)
+    cb = CircuitBreaker(threshold=3)
+    for _ in range(3):
+        cb.call({"tool": "dead", "args": {}})
+    assert cb.open
+    # once open it short-circuits without calling the tool
+    assert "circuit open" in cb.call({"tool": "dead", "args": {}})

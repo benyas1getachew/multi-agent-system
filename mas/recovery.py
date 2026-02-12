@@ -39,3 +39,25 @@ def dispatch_with_fallback(action):
     args = action.get("args", {})
     val = next(iter(args.values()), "")
     return dispatch({"tool": alt, "args": {"topic": val}})
+
+
+class CircuitBreaker:
+    """stop hammering a tool that keeps failing. after `threshold` consecutive
+    failures the breaker opens and short-circuits further calls."""
+
+    def __init__(self, threshold=3):
+        self.threshold = threshold
+        self.fails = 0
+        self.open = False
+
+    def call(self, action):
+        if self.open:
+            return f"error: circuit open for {action.get('tool')}"
+        result = call_with_retry(action)
+        if _is_error(result):
+            self.fails += 1
+            if self.fails >= self.threshold:
+                self.open = True
+        else:
+            self.fails = 0
+        return result
