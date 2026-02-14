@@ -45,19 +45,26 @@ class CircuitBreaker:
     """stop hammering a tool that keeps failing. after `threshold` consecutive
     failures the breaker opens and short-circuits further calls."""
 
-    def __init__(self, threshold=3):
+    def __init__(self, threshold=3, cooldown=30.0):
         self.threshold = threshold
+        self.cooldown = cooldown
         self.fails = 0
         self.open = False
+        self.opened_at = None
 
     def call(self, action):
+        # once the cooldown has passed let a single trial through (half-open);
+        # if it works we close again, if not we stay open and reset the clock.
         if self.open:
-            return f"error: circuit open for {action.get('tool')}"
+            if time.monotonic() - self.opened_at < self.cooldown:
+                return f"error: circuit open for {action.get('tool')}"
+            self.open = False
         result = call_with_retry(action)
         if _is_error(result):
             self.fails += 1
             if self.fails >= self.threshold:
                 self.open = True
+                self.opened_at = time.monotonic()
         else:
             self.fails = 0
         return result

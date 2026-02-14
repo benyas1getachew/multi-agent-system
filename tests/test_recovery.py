@@ -42,3 +42,18 @@ def test_circuit_opens_after_threshold(monkeypatch):
     assert cb.open
     # once open it short-circuits without calling the tool
     assert "circuit open" in cb.call({"tool": "dead", "args": {}})
+
+
+def test_circuit_half_opens_after_cooldown(monkeypatch):
+    register(Tool("recovers", "down then up", {}, lambda: "ok"))
+    monkeypatch.setattr("mas.recovery.time.sleep", lambda *_: None)
+    cb = CircuitBreaker(threshold=1, cooldown=5.0)
+    cb.open = True
+    cb.opened_at = 100.0
+    # still within cooldown -> stays open
+    monkeypatch.setattr("mas.recovery.time.monotonic", lambda: 103.0)
+    assert "circuit open" in cb.call({"tool": "recovers", "args": {}})
+    # past cooldown -> trial call goes through and succeeds, breaker closes
+    monkeypatch.setattr("mas.recovery.time.monotonic", lambda: 110.0)
+    assert cb.call({"tool": "recovers", "args": {}}) == "ok"
+    assert not cb.open
