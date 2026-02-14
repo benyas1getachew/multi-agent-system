@@ -64,3 +64,11 @@ def test_tool_inside_runner():
     )
     runner = ToolRunner(llm, tools=[registry["calculator"]])
     assert runner.run("compute 6*7") == "42"
+
+
+def test_runner_hits_max_steps():
+    # model that never answers, just keeps calling the tool
+    looping = _ScriptLLM(['{"tool": "calculator", "args": {"expression": "1+1"}}'] * 10)
+    runner = ToolRunner(looping, tools=[registry["calculator"]], max_steps=3)
+    out = runner.run("loop forever")
+    assert "max steps" in out

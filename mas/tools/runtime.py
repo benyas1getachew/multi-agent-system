@@ -69,4 +69,6 @@ class ToolRunner:
                 return action["answer"]
             result = call_with_retry(action)
             prompt += f"\n\nresult: {result}\n\nnext:"
-        return None
+        # ran out of steps without the model committing to an answer - say so
+        # plainly instead of returning a bare None the caller has to puzzle over
+        return f"error: hit max steps ({self.max_steps}) without an answer"
