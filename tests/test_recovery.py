@@ -1,5 +1,10 @@
 from mas.tools.base import Tool, register
-from mas.recovery import CircuitBreaker, call_with_retry, dispatch_with_fallback
+from mas.recovery import (
+    CircuitBreaker,
+    RetryMixin,
+    call_with_retry,
+    dispatch_with_fallback,
+)
 
 
 def test_retry_eventually_succeeds(monkeypatch):
@@ -57,3 +62,19 @@ def test_circuit_half_opens_after_cooldown(monkeypatch):
     monkeypatch.setattr("mas.recovery.time.monotonic", lambda: 110.0)
     assert cb.call({"tool": "recovers", "args": {}}) == "ok"
     assert not cb.open
+
+
+def test_retry_mixin_recovers(monkeypatch):
+    monkeypatch.setattr("mas.recovery.time.sleep", lambda *_: None)
+
+    class Agent(RetryMixin):
+        def __init__(self):
+            self.tries_left = 1
+
+        def ask(self, task):
+            if self.tries_left:
+                self.tries_left -= 1
+                raise RuntimeError("model hiccup")
+            return "done"
+
+    assert Agent().ask_retry("hi") == "done"

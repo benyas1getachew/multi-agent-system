@@ -41,6 +41,25 @@ def dispatch_with_fallback(action):
     return dispatch({"tool": alt, "args": {"topic": val}})
 
 
+class RetryMixin:
+    """mixin for agents whose llm call is worth retrying. unlike call_with_retry
+    (which sniffs error strings off dispatch) this catches real exceptions from
+    the model client."""
+
+    retry_tries = 2
+    retry_base = 0.5
+
+    def ask_retry(self, task):
+        last = None
+        for i in range(self.retry_tries):
+            try:
+                return self.ask(task)
+            except Exception as e:
+                last = e
+                time.sleep(self.retry_base * (2 ** i))
+        raise last
+
+
 class CircuitBreaker:
     """stop hammering a tool that keeps failing. after `threshold` consecutive
     failures the breaker opens and short-circuits further calls."""
