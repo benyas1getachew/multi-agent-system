@@ -1,8 +1,7 @@
-import logging
-
 from mas.base_agent import BaseAgent
+from mas.obs import get_logger
 
-log = logging.getLogger(__name__)
+log = get_logger(__name__)
 
 REVIEW_PROMPT = """reviewer. check the report for vague claims, missing
 references, and factual gaps. if solid, start your reply with APPROVE.
@@ -25,6 +24,5 @@ class ReviewAgent(BaseAgent):
         draft = state.get("draft", "")
         verdict = self.ask(f"report:\n{draft}\n\nreview it now.")
         approved = _is_approval(verdict)
-        if not approved:
-            log.info("review requested a revision")
+        log.info("review_verdict", agent="review", approved=approved)
         return {"review": verdict, "approved": approved}
