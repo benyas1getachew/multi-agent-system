@@ -4,7 +4,7 @@ import pytest
 
 pytest.importorskip("structlog")
 
-from mas.obs import configure, get_logger
+from mas.obs import bind_trace, configure, get_logger, new_trace_id
 
 
 def test_logger_emits_json(capsys):
@@ -16,3 +16,15 @@ def test_logger_emits_json(capsys):
     assert rec["event"] == "agent_done"
     assert rec["agent"] == "research"
     assert rec["chars"] == 42
+
+
+def test_trace_id_threads_into_logs(capsys):
+    import structlog
+
+    structlog.contextvars.clear_contextvars()
+    configure()
+    tid = bind_trace(new_trace_id())
+    get_logger("test").info("step")
+    rec = json.loads(capsys.readouterr().out.strip().splitlines()[-1])
+    assert rec["trace_id"] == tid
+    assert len(tid) == 12

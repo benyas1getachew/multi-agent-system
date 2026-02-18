@@ -1,5 +1,6 @@
 import logging
 import sys
+import uuid
 
 import structlog
 
@@ -30,3 +31,14 @@ def get_logger(name):
     if not _configured:
         configure()
     return structlog.get_logger(name)
+
+
+def new_trace_id():
+    return uuid.uuid4().hex[:12]
+
+
+def bind_trace(trace_id):
+    """stick the trace id in contextvars so every log line in this run carries
+    it without us threading it through each call."""
+    structlog.contextvars.bind_contextvars(trace_id=trace_id)
+    return trace_id
