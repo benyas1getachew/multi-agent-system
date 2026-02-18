@@ -6,14 +6,19 @@ from mas.agents.review import ReviewAgent
 from mas.agents.writer import WriterAgent
 from mas.routing import review_route
 from mas.state import PipelineState
+from mas.trace import instrument
 
 
-def build_graph(model="mistral"):
+def build_graph(model="mistral", trace=None):
     g = StateGraph(PipelineState)
-    g.add_node("research", ResearchAgent(model))
-    g.add_node("analysis", AnalysisAgent(model))
-    g.add_node("writer", WriterAgent(model))
-    g.add_node("review", ReviewAgent(model))
+    nodes = {
+        "research": ResearchAgent(model),
+        "analysis": AnalysisAgent(model),
+        "writer": WriterAgent(model),
+        "review": ReviewAgent(model),
+    }
+    for name, agent in nodes.items():
+        g.add_node(name, instrument(agent, trace) if trace else agent)
 
     g.set_entry_point("research")
     g.add_edge("research", "analysis")
