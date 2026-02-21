@@ -1,3 +1,4 @@
+from benchmarks.compare import compare
 from benchmarks.loader import by_category, load
 from benchmarks.run import detect_topics, score
 
@@ -25,3 +26,28 @@ def test_score_requires_all_terms():
     assert not score("shuffle only", ["shuffle", "partition"])
     # empty expectation = adversarial/edge, counts as handled
     assert score("anything", [])
+
+
+def test_compare_table_has_both_systems():
+    fake = {
+        "systems": {
+            "single": {
+                "summary": {"accuracy": 0.5, "avg_ms": 1.0},
+                "scenarios": [
+                    {"category": "simple", "passed": True},
+                    {"category": "complex", "passed": False},
+                ],
+            },
+            "multi": {
+                "summary": {"accuracy": 1.0, "avg_ms": 2.0},
+                "scenarios": [
+                    {"category": "simple", "passed": True},
+                    {"category": "complex", "passed": True},
+                ],
+            },
+        }
+    }
+    table = compare(fake)
+    assert table["multi"]["complex"] == 1.0
+    assert table["single"]["complex"] == 0.0
+    assert table["multi"]["overall"] >= table["single"]["overall"]
