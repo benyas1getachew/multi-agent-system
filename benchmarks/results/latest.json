@@ -1,0 +1,237 @@
+{
+  "mode": "mock-llm-offline",
+  "systems": {
+    "single": {
+      "summary": {
+        "accuracy": 0.733,
+        "passed": 11,
+        "total": 15,
+        "avg_ms": 0.706,
+        "total_tokens": 758
+      },
+      "scenarios": [
+        {
+          "id": "s1",
+          "category": "simple",
+          "passed": true,
+          "ms": 1.048,
+          "tokens": 71
+        },
+        {
+          "id": "s2",
+          "category": "simple",
+          "passed": false,
+          "ms": 0.642,
+          "tokens": 71
+        },
+        {
+          "id": "s3",
+          "category": "simple",
+          "passed": true,
+          "ms": 0.517,
+          "tokens": 61
+        },
+        {
+          "id": "s4",
+          "category": "simple",
+          "passed": true,
+          "ms": 0.427,
+          "tokens": 53
+        },
+        {
+          "id": "s5",
+          "category": "simple",
+          "passed": true,
+          "ms": 0.511,
+          "tokens": 67
+        },
+        {
+          "id": "c1",
+          "category": "complex",
+          "passed": true,
+          "ms": 0.393,
+          "tokens": 65
+        },
+        {
+          "id": "c2",
+          "category": "complex",
+          "passed": false,
+          "ms": 0.48,
+          "tokens": 61
+        },
+        {
+          "id": "c3",
+          "category": "complex",
+          "passed": false,
+          "ms": 0.372,
+          "tokens": 53
+        },
+        {
+          "id": "c4",
+          "category": "complex",
+          "passed": true,
+          "ms": 0.396,
+          "tokens": 55
+        },
+        {
+          "id": "c5",
+          "category": "complex",
+          "passed": true,
+          "ms": 2.672,
+          "tokens": 61
+        },
+        {
+          "id": "e1",
+          "category": "edge",
+          "passed": true,
+          "ms": 0.007,
+          "tokens": 5
+        },
+        {
+          "id": "e2",
+          "category": "edge",
+          "passed": true,
+          "ms": 0.006,
+          "tokens": 5
+        },
+        {
+          "id": "e3",
+          "category": "edge",
+          "passed": true,
+          "ms": 2.223,
+          "tokens": 71
+        },
+        {
+          "id": "e4",
+          "category": "edge",
+          "passed": true,
+          "ms": 0.003,
+          "tokens": 5
+        },
+        {
+          "id": "e5",
+          "category": "edge",
+          "passed": false,
+          "ms": 0.889,
+          "tokens": 54
+        }
+      ]
+    },
+    "multi": {
+      "summary": {
+        "accuracy": 0.933,
+        "passed": 14,
+        "total": 15,
+        "avg_ms": 1.223,
+        "total_tokens": 1190
+      },
+      "scenarios": [
+        {
+          "id": "s1",
+          "category": "simple",
+          "passed": true,
+          "ms": 1.603,
+          "tokens": 122
+        },
+        {
+          "id": "s2",
+          "category": "simple",
+          "passed": true,
+          "ms": 1.599,
+          "tokens": 122
+        },
+        {
+          "id": "s3",
+          "category": "simple",
+          "passed": true,
+          "ms": 2.316,
+          "tokens": 122
+        },
+        {
+          "id": "s4",
+          "category": "simple",
+          "passed": true,
+          "ms": 1.982,
+          "tokens": 104
+        },
+        {
+          "id": "s5",
+          "category": "simple",
+          "passed": true,
+          "ms": 1.365,
+          "tokens": 67
+        },
+        {
+          "id": "c1",
+          "category": "complex",
+          "passed": true,
+          "ms": 1.078,
+          "tokens": 65
+        },
+        {
+          "id": "c2",
+          "category": "complex",
+          "passed": true,
+          "ms": 2.092,
+          "tokens": 122
+        },
+        {
+          "id": "c3",
+          "category": "complex",
+          "passed": true,
+          "ms": 2.728,
+          "tokens": 104
+        },
+        {
+          "id": "c4",
+          "category": "complex",
+          "passed": true,
+          "ms": 1.972,
+          "tokens": 55
+        },
+        {
+          "id": "c5",
+          "category": "complex",
+          "passed": true,
+          "ms": 0.585,
+          "tokens": 61
+        },
+        {
+          "id": "e1",
+          "category": "edge",
+          "passed": true,
+          "ms": 0.002,
+          "tokens": 5
+        },
+        {
+          "id": "e2",
+          "category": "edge",
+          "passed": true,
+          "ms": 0.001,
+          "tokens": 5
+        },
+        {
+          "id": "e3",
+          "category": "edge",
+          "passed": true,
+          "ms": 0.381,
+          "tokens": 122
+        },
+        {
+          "id": "e4",
+          "category": "edge",
+          "passed": true,
+          "ms": 0.002,
+          "tokens": 5
+        },
+        {
+          "id": "e5",
+          "category": "edge",
+          "passed": false,
+          "ms": 0.638,
+          "tokens": 109
+        }
+      ]
+    }
+  }
+}
