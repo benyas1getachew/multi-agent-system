@@ -9,7 +9,7 @@ from mas.state import PipelineState
 from mas.trace import instrument
 
 
-def build_graph(model="mistral", trace=None):
+def build_graph(model="mistral", trace=None, on_step=None):
     g = StateGraph(PipelineState)
     nodes = {
         "research": ResearchAgent(model),
@@ -18,7 +18,8 @@ def build_graph(model="mistral", trace=None):
         "review": ReviewAgent(model),
     }
     for name, agent in nodes.items():
-        g.add_node(name, instrument(agent, trace) if trace else agent)
+        wrapped = instrument(agent, trace, on_step) if trace else agent
+        g.add_node(name, wrapped)
 
     g.set_entry_point("research")
     g.add_edge("research", "analysis")

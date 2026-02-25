@@ -1,6 +1,7 @@
+import asyncio
 import threading
 
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, WebSocket
 from pydantic import BaseModel
 
 from mas.jobs import JobStore
@@ -31,8 +32,7 @@ def _run(job):
     trace = Trace()
     tid = bind_trace(new_trace_id())
     try:
-        graph = _graph(trace)
-        store.push_event(job.id, "research")
+        graph = build_graph(trace=trace, on_step=lambda name: store.push_event(job.id, name))
         result = graph.invoke({"task": job.task, "trace_id": tid})
         job.result = result.get("draft", "")
         job.trace = [s.__dict__ for s in trace.steps]
@@ -66,3 +66,24 @@ def trace(job_id):
     if job is None:
         raise HTTPException(status_code=404, detail="unknown job")
     return {"id": job.id, "trace": job.trace}
+
+
+@app.websocket("/ws/{job_id}")
+async def ws(websocket: WebSocket, job_id):
+    await websocket.accept()
+    job = store.get(job_id)
+    if job is None:
+        await websocket.send_json({"error": "unknown job"})
+        await websocket.close()
+        return
+    sent = 0
+    while job.status in ("queued", "running"):
+        while sent < len(job.events):
+            await websocket.send_json({"event": job.events[sent]})
+            sent += 1
+        await asyncio.sleep(0.25)
+    while sent < len(job.events):
+        await websocket.send_json({"event": job.events[sent]})
+        sent += 1
+    await websocket.send_json({"status": job.status, "result": job.result})
+    await websocket.close()

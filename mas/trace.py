@@ -41,9 +41,11 @@ class Trace:
         }
 
 
-def instrument(agent, trace):
+def instrument(agent, trace, on_step=None):
     """wrap a graph node so each call is timed and its rough token cost lands
-    in the trace. the node contract (state in, dict update out) is unchanged."""
+    in the trace. the node contract (state in, dict update out) is unchanged.
+    on_step, if given, is called with the agent name after it finishes - used
+    to push live progress to the websocket."""
     name = getattr(agent, "name", agent.__class__.__name__)
 
     def node(state):
@@ -53,6 +55,8 @@ def instrument(agent, trace):
         ms = (time.perf_counter() - start) * 1000
         tout = est_tokens(_state_chars(update))
         trace.record(name, ms, tin, tout)
+        if on_step:
+            on_step(name)
         return update
 
     return node
