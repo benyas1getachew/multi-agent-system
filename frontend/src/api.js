@@ -18,6 +18,7 @@ export function openProgress(jobId, { onEvent, onDone }) {
   const sock = new WebSocket(`${proto}://${location.host}/ws/${jobId}`);
   sock.onmessage = (msg) => {
     const data = JSON.parse(msg.data);
+    if (data.ping) return; // keepalive, nothing to do
     if (data.event) onEvent(data.event);
     if (data.status) onDone(data);
   };

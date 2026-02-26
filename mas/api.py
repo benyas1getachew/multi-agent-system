@@ -77,10 +77,22 @@ async def ws(websocket: WebSocket, job_id):
         await websocket.close()
         return
     sent = 0
+    idle = 0
     while job.status in ("queued", "running"):
+        had_new = sent < len(job.events)
         while sent < len(job.events):
             await websocket.send_json({"event": job.events[sent]})
             sent += 1
+        # a single agent can run for tens of seconds with no event in between.
+        # without traffic the connection gets reaped by proxies / the browser,
+        # so send a keepalive every ~5s of silence.
+        if had_new:
+            idle = 0
+        else:
+            idle += 1
+            if idle >= 20:
+                await websocket.send_json({"ping": True})
+                idle = 0
         await asyncio.sleep(0.25)
     while sent < len(job.events):
         await websocket.send_json({"event": job.events[sent]})
