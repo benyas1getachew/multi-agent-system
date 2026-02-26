@@ -59,3 +59,39 @@ button:disabled {
   border-radius: 6px;
   line-height: 1.5;
 }
+
+.trace {
+  margin-top: 24px;
+}
+.trace-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 4px 0;
+}
+.trace-name {
+  width: 80px;
+  color: #9aa4b2;
+}
+.trace-bar-wrap {
+  flex: 1;
+  background: #262b33;
+  border-radius: 3px;
+  height: 14px;
+}
+.trace-bar {
+  display: block;
+  height: 14px;
+  background: #3b82f6;
+  border-radius: 3px;
+}
+.trace-meta {
+  width: 120px;
+  text-align: right;
+  color: #7d8696;
+  font-size: 12px;
+}
+.trace-total {
+  margin-top: 8px;
+  color: #9aa4b2;
+}

@@ -11,6 +11,13 @@ export async function submitTask(task) {
   return resp.json();
 }
 
+export async function fetchTrace(jobId) {
+  const r = await fetch(`/trace/${jobId}`);
+  if (!r.ok) return [];
+  const body = await r.json();
+  return body.trace || [];
+}
+
 // open a websocket for live progress. caller passes handlers for each message
 // shape the backend sends (event / status).
 export function openProgress(jobId, { onEvent, onDone }) {

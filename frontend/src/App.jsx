@@ -1,5 +1,6 @@
 import React, { useState } from "react";
-import { submitTask, openProgress } from "./api.js";
+import { submitTask, openProgress, fetchTrace } from "./api.js";
+import Trace from "./Trace.jsx";
 
 const STAGES = ["research", "analysis", "writer", "review"];
 
@@ -8,19 +9,22 @@ export default function App() {
   const [events, setEvents] = useState([]);
   const [status, setStatus] = useState("idle");
   const [result, setResult] = useState("");
+  const [steps, setSteps] = useState([]);
 
   async function run() {
     if (!task.trim()) return;
     setEvents([]);
     setResult("");
+    setSteps([]);
     setStatus("running");
     try {
       const { job_id } = await submitTask(task);
       openProgress(job_id, {
         onEvent: (e) => setEvents((prev) => [...prev, e]),
-        onDone: (d) => {
+        onDone: async (d) => {
           setStatus(d.status);
           setResult(d.result || "");
+          setSteps(await fetchTrace(job_id));
         },
       });
     } catch (err) {
@@ -50,8 +54,13 @@ export default function App() {
       </div>
 
       {result && (
-        <pre className="result">{result}</pre>
+        <>
+          <h3>report</h3>
+          <pre className="result">{result}</pre>
+        </>
       )}
+
+      <Trace steps={steps} />
     </div>
   );
 }
