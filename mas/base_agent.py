@@ -2,6 +2,8 @@
 # agents, and the react prompt fought me on structured handoff. agents are now
 # plain callables that take the shared state and return an update, so they slot
 # into a langgraph StateGraph cleanly.
+import os
+
 from langchain_core.messages import AIMessage, HumanMessage, SystemMessage
 from langchain_ollama import ChatOllama
 
@@ -14,7 +16,10 @@ class BaseAgent:
     def __init__(self, name, system_prompt, model=DEFAULT_MODEL, temperature=0.0):
         self.name = name
         self.system_prompt = system_prompt
-        self.llm = ChatOllama(model=model, temperature=temperature)
+        # OLLAMA_HOST lets docker-compose point us at the ollama service instead
+        # of localhost. ChatOllama defaults to localhost when base_url is None.
+        host = os.getenv("OLLAMA_HOST")
+        self.llm = ChatOllama(model=model, temperature=temperature, base_url=host)
         self.memory = SlidingWindowMemory()
 
     def _messages(self, task):
