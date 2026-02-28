@@ -7,30 +7,22 @@ from pydantic import BaseModel
 from mas.jobs import JobStore
 from mas.obs import bind_trace, get_logger, new_trace_id
 from mas.orchestrator import build_graph
-from mas.trace import Trace, instrument
+from mas.trace import Trace
 
 log = get_logger(__name__)
 app = FastAPI(title="multi-agent research assistant")
 store = JobStore()
-
-# graph is expensive-ish to build (instantiates the agents), so reuse one per
-# process. note: agents carry sliding-window memory, so concurrent runs share
-# it - acceptable for the demo, would need per-job graphs under real load.
-_GRAPH = None
 
 
 class SubmitBody(BaseModel):
     task: str
 
 
-def _graph(trace):
-    return build_graph(trace=trace)
-
-
 def _run(job):
     job.status = "running"
     trace = Trace()
     tid = bind_trace(new_trace_id())
+    # print("running job", job.id, job.task)
     try:
         graph = build_graph(trace=trace, on_step=lambda name: store.push_event(job.id, name))
         result = graph.invoke({"task": job.task, "trace_id": tid})

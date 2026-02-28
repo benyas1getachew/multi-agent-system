@@ -30,6 +30,7 @@ def ensure_seed():
             [(d["topic"], d["title"], d["body"]) for d in data],
         )
         conn.commit()
+        # print(f"seeded {len(data)} notes for the bench")
     conn.close()
 
 
