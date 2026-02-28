@@ -83,6 +83,40 @@ Or bring the whole thing up with docker:
 docker compose up
 ```
 
+## benchmarks
+
+There are 15 scenarios in `benchmarks/scenarios.json` split across simple,
+complex, and adversarial/edge cases. The runner scores whether the answer
+contains the facts we expect, and times it:
+
+```
+python -m benchmarks.run        # writes benchmarks/results/latest.json
+python -m benchmarks.compare     # prints the table below
+```
+
+It runs offline in a mock-llm mode - the kb lookups are real, but there's no
+model in the loop, so the accuracy is "did it retrieve the right facts" rather
+than a language-quality judgement. From the last run:
+
+```
+system   |   simple |  complex |     edge |  overall |   avg_ms
+single   |      80% |      60% |      80% |      73% |   0.71ms
+multi    |     100% |     100% |      80% |      93% |   1.22ms
+```
+
+The whole gap is on **complex** tasks - the ones whose answer is spread across
+more than one note. A single agent does one lookup and grabs the top hit; the
+multi-agent path queries every matching topic and stitches them together, so it
+covers the full question. On simple lookups and on the edge cases (empty input,
+off-topic, injection attempts) the two are close - more agents don't help when
+there's nothing extra to retrieve.
+
+The cost is latency: multi-agent is ~1.7x slower here because it does several
+lookups plus a synthesis pass. With a real model that multiplier lands on every
+llm call, so it's a real tradeoff - spend the extra agents on genuinely
+multi-part questions, not single lookups. Full writeup in
+[benchmarks/FINDINGS.md](benchmarks/FINDINGS.md).
+
 ## tests
 
 ```
